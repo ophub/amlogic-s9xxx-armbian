@@ -1,0 +1,4 @@
+wcn_cp2_log_limit_size=1M;
+wcn_cp2_file_max_num=1;
+wcn_cp2_file_cover_old=true;
+wcn_cp2_log_path="/dev/shm";

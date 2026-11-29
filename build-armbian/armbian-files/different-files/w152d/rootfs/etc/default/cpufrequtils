@@ -1,0 +1,3 @@
+ENABLE="true"
+GOVERNOR="schedutil"
+MIN_SPEED="500000"

@@ -20,6 +20,15 @@ if fatload usb 0:1 0x030c0000 uEnv.txt && env import -t 0x030c0000 ${filesize} L
                     setenv fdt_high 0xffffffffffffffff
                     setenv initrd_high 0xffffffffffffffff
                     setenv bootargs "${APPEND}"
+                    # Repair a CVBS handoff using the firmware's 1080p60 HDMI mode.
+                    # Preserve any HDMI timing the firmware has already initialized.
+                    if itest.l *0xff006e00 == 0 && test "${hdmimode}" = "1080p60hz"; then
+                        setenv outputmode 1080p60hz
+                        setenv colorattribute 444,8bit
+                        vout output ${outputmode}
+                        osd open
+                        bmp scale
+                    fi
                     booti 0x08600000 0x0b800000 0x0d000000
                     setenv bootargs "${armbian_old_bootargs}"
                     setenv fdt_high "${armbian_old_fdt_high}"
