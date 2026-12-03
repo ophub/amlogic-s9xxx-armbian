@@ -83,6 +83,8 @@ custom_name="-ophub"
 pkg_maintainer="ophub <noreply@ophub.org>"
 # Set the kernel compile object, options: [ dtbs / all ]
 package_list="all"
+# Set whether to append a custom signature suffix to the kernel package name, options: [ true / false ]
+generate_name_suffix="false"
 # Set the compression format, options: [ gzip / lzma / xz / zstd ]
 compress_format="xz"
 # Set whether to clear ccache before compiling the kernel, options: [ true / false ]
@@ -151,7 +153,7 @@ init_var() {
     echo -e "${STEPS} Initializing variables..."
 
     # If it is followed by [ : ], it means that the option requires a parameter value
-    local options="k:a:n:m:p:r:t:c:d:s:z:l:f:h:i:"
+    local options="k:a:n:g:m:p:r:t:c:d:s:z:l:f:h:i:"
     parsed_args=$(getopt -o "${options}" -- "${@}")
     [[ ${?} -ne 0 ]] && error_msg "Parameter parsing failed."
     eval set -- "${parsed_args}"
@@ -198,6 +200,14 @@ init_var() {
                 shift 2
             else
                 error_msg "Invalid -n parameter [ ${2} ]!"
+            fi
+            ;;
+        -g | --GenerateNameSuffix)
+            if [[ -n "${2}" ]]; then
+                generate_name_suffix="${2}"
+                shift 2
+            else
+                error_msg "Invalid -g parameter [ ${2} ]!"
             fi
             ;;
         -m | --MakePackage)
@@ -1457,7 +1467,7 @@ compile_selection() {
     cd ${output_path}
 
     # Rename kernel version directory and deb package directory if the code branch is different from the repo branch
-    if [[ "${code_branch}" != "${repo_branch}" ]]; then
+    if [[ "${generate_name_suffix}" =~ ^(true|yes)$ ]]; then
         # Rename kernel version directory
         rm -rf ${kernel_version}${custom_name}
         mv -f ${kernel_version} ${kernel_version}${custom_name}

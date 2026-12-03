@@ -69,6 +69,10 @@ inputs:
     description: "Set the kernel custom signature"
     required: false
     default: "-ophub"
+  generate_name_suffix:
+    description: "Set the kernel package name"
+    required: false
+    default: "false"
   kernel_toolchain:
     description: "Select the compilation toolchain"
     required: false
@@ -302,21 +306,23 @@ runs:
 
             echo -e "Building kernel compilation command."
             make_args=()
-            [[ -n "${{ inputs.kernel_source }}"    ]] && make_args+=(-r "${{ inputs.kernel_source }}")
-            [[ -n "${{ inputs.kernel_version }}"   ]] && make_args+=(-k "${{ inputs.kernel_version }}")
-            [[ -n "${{ inputs.kernel_auto }}"      ]] && make_args+=(-a "${{ inputs.kernel_auto }}")
-            [[ -n "${{ inputs.kernel_package }}"   ]] && make_args+=(-m "${{ inputs.kernel_package }}")
-            [[ -n "${{ inputs.auto_patch }}"       ]] && make_args+=(-p "${{ inputs.auto_patch }}")
-            [[ -n "${{ inputs.kernel_toolchain }}" ]] && make_args+=(-t "${{ inputs.kernel_toolchain }}")
-            [[ -n "${{ inputs.compress_format }}"  ]] && make_args+=(-z "${{ inputs.compress_format }}")
-            [[ -n "${{ inputs.delete_source }}"    ]] && make_args+=(-d "${{ inputs.delete_source }}")
-            [[ -n "${{ inputs.silent_log }}"       ]] && make_args+=(-s "${{ inputs.silent_log }}")
-            [[ -n "${{ inputs.ccache_clear }}"     ]] && make_args+=(-c "${{ inputs.ccache_clear }}")
-            [[ -n "${{ inputs.config_flavor }}"    ]] && make_args+=(-f "${{ inputs.config_flavor }}")
-            [[ -n "${{ inputs.enable_log }}"       ]] && make_args+=(-l "${{ inputs.enable_log }}")
-            [[ -n "${{ inputs.docker_hostpath }}"  ]] && make_args+=(-h "${{ inputs.docker_hostpath }}")
-            [[ -n "${{ inputs.docker_image }}"     ]] && make_args+=(-i "${{ inputs.docker_image }}")
-            [[ -n "${kernel_sign}"                 ]] && make_args+=(-n "${kernel_sign}")
+            [[ -n "${{ inputs.kernel_source }}"         ]] && make_args+=(-r "${{ inputs.kernel_source }}")
+            [[ -n "${{ inputs.kernel_version }}"        ]] && make_args+=(-k "${{ inputs.kernel_version }}")
+            [[ -n "${{ inputs.kernel_auto }}"           ]] && make_args+=(-a "${{ inputs.kernel_auto }}")
+            [[ -n "${{ inputs.kernel_package }}"        ]] && make_args+=(-m "${{ inputs.kernel_package }}")
+            [[ -n "${{ inputs.auto_patch }}"            ]] && make_args+=(-p "${{ inputs.auto_patch }}")
+            [[ -n "${{ inputs.kernel_toolchain }}"      ]] && make_args+=(-t "${{ inputs.kernel_toolchain }}")
+            [[ -n "${{ inputs.generate_name_suffix }}"  ]] && make_args+=(-g "${{ inputs.generate_name_suffix }}")
+            [[ -n "${{ inputs.compress_format }}"       ]] && make_args+=(-z "${{ inputs.compress_format }}")
+            [[ -n "${{ inputs.delete_source }}"         ]] && make_args+=(-d "${{ inputs.delete_source }}")
+            [[ -n "${{ inputs.silent_log }}"            ]] && make_args+=(-s "${{ inputs.silent_log }}")
+            [[ -n "${{ inputs.ccache_clear }}"          ]] && make_args+=(-c "${{ inputs.ccache_clear }}")
+            [[ -n "${{ inputs.config_flavor }}"         ]] && make_args+=(-f "${{ inputs.config_flavor }}")
+            [[ -n "${{ inputs.enable_log }}"            ]] && make_args+=(-l "${{ inputs.enable_log }}")
+            [[ -n "${{ inputs.docker_hostpath }}"       ]] && make_args+=(-h "${{ inputs.docker_hostpath }}")
+            [[ -n "${{ inputs.docker_image }}"          ]] && make_args+=(-i "${{ inputs.docker_image }}")
+            [[ -n "${kernel_sign}"                      ]] && make_args+=(-n "${kernel_sign}")
+
             sudo ./recompile "${make_args[@]}"
 
             cd ${{ inputs.docker_hostpath || github.action_path }}
