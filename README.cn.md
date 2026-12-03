@@ -215,18 +215,18 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -k | Kernel | 指定 [kernel](https://github.com/ophub/kernel/releases/tag/kernel_stable) 版本，如 `-k 6.6.12`。多个内核使用 `_` 进行连接，如 `-k 6.6.12_5.15.50`。通过 `-k` 参数自由指定的内核版本只对使用 `stable/flippy/beta` 的内核有效。其他内核系列例如 [rk3588](https://github.com/ophub/kernel/releases/tag/kernel_rk3588) / [rk35xx](https://github.com/ophub/kernel/releases/tag/kernel_rk35xx) 等只能使用特定内核。 |
 | -a | AutoKernel | 设置是否自动采用同系列最新版本内核。当为 `true` 时，将自动在内核仓库中查找 `-k` 指定内核（如 6.6.12）的同系列是否有更新版本，若存在更新版本则自动替换。设置为 `false` 时将使用指定版本编译。默认值：`true` |
 | -t | RootfsType | 设置系统 ROOTFS 分区的文件系统类型，可选 `ext4` 或 `btrfs`。例如：`-t btrfs`。默认值：`ext4` |
-| -s | Size | 设置系统镜像分区大小。仅设置 ROOTFS 分区大小时可只指定一个数值，例如：`-s 2560`；需同时设置 BOOTFS 和 ROOTFS 分区大小时，用 `/` 连接两个数值，例如：`-s 512/2560`。默认值：`512/2560` |
+| -s | Size | 设置系统镜像分区大小。仅设置 ROOTFS 分区大小时可只指定一个数值，例如：`-s 3000`；需同时设置 BOOTFS 和 ROOTFS 分区大小时，用 `/` 连接两个数值，例如：`-s 512/3000`。默认值：`512/3000` |
 | -n | BuilderName | 设置 Armbian 系统构建者签名。签名中请勿包含空格。默认值：none |
 
 - `sudo ./rebuild`： 使用默认配置，对全部型号的设备进行打包。
 - `sudo ./rebuild -b s905x3 -k 6.6.12`： 推荐用法。使用默认配置编译指定内核。
 - `sudo ./rebuild -b s905x3 -k 6.1.y`： 使用默认配置编译，内核使用 6.1.y 系列的最新版。
 - `sudo ./rebuild -b s905x3_s905d -k 6.6.12_5.15.50`： 使用默认配置，同时打包多个内核。多个内核用 `_` 连接。
-- `sudo ./rebuild -b s905x3 -k 6.6.12 -s 2560`： 使用默认配置，指定单个内核和单个型号进行打包，ROOTFS 分区大小设为 2560 MiB。
+- `sudo ./rebuild -b s905x3 -k 6.6.12 -s 3000`： 使用默认配置，指定单个内核和单个型号进行打包，ROOTFS 分区大小设为 3000 MiB。
 - `sudo ./rebuild -b s905x3_s905d`：使用默认配置，对多个型号进行全部内核打包，多个型号用 `_` 连接。
 - `sudo ./rebuild -k 6.6.12_5.15.50`： 使用默认配置，指定多个内核，对全部型号进行打包。多个内核用 `_` 连接。
 - `sudo ./rebuild -k 6.6.12_5.15.50 -a true`： 使用默认配置，指定多个内核，对全部型号进行打包，并自动升级到同系列最新内核。
-- `sudo ./rebuild -t btrfs -s 2560 -k 6.6.12`： 使用默认配置，文件系统设为 btrfs，ROOTFS 分区大小为 2560 MiB，指定内核为 6.6.12，对全部型号进行打包。
+- `sudo ./rebuild -t btrfs -s 3000 -k 6.6.12`： 使用默认配置，文件系统设为 btrfs，ROOTFS 分区大小为 3000 MiB，指定内核为 6.6.12，对全部型号进行打包。
 
 ## 使用 GitHub Actions 进行编译
 
@@ -261,7 +261,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | armbian_kernel | 6.12.y_6.18.y | 设置内核 [版本](https://github.com/ophub/kernel/releases/tag/kernel_stable)，功能参考 `-k` |
 | auto_kernel | true | 设置是否自动采用同系列最新版本内核，功能参考 `-a` |
 | armbian_fstype | ext4 | 设置系统 ROOTFS 分区的文件系统类型，功能参考 `-t` |
-| armbian_size | 512/2560 | 设置系统 BOOTFS 和 ROOTFS 分区的大小，功能参考 `-s` |
+| armbian_size | 512/3000 | 设置系统 BOOTFS 和 ROOTFS 分区的大小，功能参考 `-s` |
 | armbian_files | false | 添加自定义 Armbian 文件。设置后，该目录下的所有文件将被复制到 [common-files](build-armbian/armbian-files/common-files) 中。目录结构必须与 Armbian 根目录保持一致，以确保文件正确覆盖到固件中（例如：默认配置文件应存放于 `etc/default/` 子目录下）。 |
 | builder_name | none | 设置 Armbian 系统构建者签名，功能参考 `-n` |
 

@@ -215,18 +215,18 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -k | カーネル | [カーネル](https://github.com/ophub/kernel/releases/tag/kernel_stable)名を指定（例：`-k 6.6.12`）。複数のカーネルは`_`で結合（例：`-k 6.6.12_5.15.50`）。`-k`パラメータで自由に指定できるカーネルバージョンは、`stable/flippy/beta`を使用するカーネルにのみ有効です。[rk3588](https://github.com/ophub/kernel/releases/tag/kernel_rk3588) / [rk35xx](https://github.com/ophub/kernel/releases/tag/kernel_rk35xx) などの他のカーネルシリーズは、専用のカーネルのみ使用できます。 |
 | -a | 自動カーネル | 同じシリーズの最新カーネルを自動的に使用するかどうかを設定。`true`の場合、`-k`で指定されたシリーズ（例：6.6.12）内の新しいバージョンがカーネルリポジトリで確認され、見つかった場合は最新バージョンが自動的に使用されます。`false`の場合、指定された正確なバージョンが使用されます。デフォルト：`true` |
 | -t | ルートFSタイプ | ROOTFSパーティションのファイルシステムタイプを設定。選択肢：`ext4`または`btrfs`。例：`-t btrfs`。デフォルト：`ext4` |
-| -s | サイズ | イメージパーティションサイズを設定。ROOTFSパーティションのみ設定する場合は単一の値を指定（例：`-s 2560`）。BOOTFSとROOTFSの両方を設定する場合は`/`で結合（例：`-s 512/2560`）。デフォルト：`512/2560` |
+| -s | サイズ | イメージパーティションサイズを設定。ROOTFSパーティションのみ設定する場合は単一の値を指定（例：`-s 3000`）。BOOTFSとROOTFSの両方を設定する場合は`/`で結合（例：`-s 512/3000`）。デフォルト：`512/3000` |
 | -n | ビルダー名 | Armbianシステムのビルダー署名を設定。スペースを含めないでください。デフォルト：なし |
 
 - `sudo ./rebuild`：デフォルト設定ですべてのデバイスモデルをパッケージング。
 - `sudo ./rebuild -b s905x3 -k 6.6.12`：推奨。指定したカーネルでデフォルト設定のビルド。
 - `sudo ./rebuild -b s905x3 -k 6.1.y`：デフォルト設定で6.1.yシリーズの最新カーネルを使用してビルド。
 - `sudo ./rebuild -b s905x3_s905d -k 6.6.12_5.15.50`：デフォルト設定で複数のカーネルを同時にビルド。複数のカーネルは`_`で結合。
-- `sudo ./rebuild -b s905x3 -k 6.6.12 -s 2560`：単一のカーネルとモデルでデフォルト設定のビルド。ROOTFSパーティションサイズを2560 MiBに設定。
+- `sudo ./rebuild -b s905x3 -k 6.6.12 -s 3000`：単一のカーネルとモデルでデフォルト設定のビルド。ROOTFSパーティションサイズを3000 MiBに設定。
 - `sudo ./rebuild -b s905x3_s905d`：複数のモデルですべてのカーネルをデフォルト設定でビルド。複数のモデルは`_`で結合。
 - `sudo ./rebuild -k 6.6.12_5.15.50`：すべてのモデルで複数の指定カーネルをデフォルト設定でビルド。カーネルは`_`で結合。
 - `sudo ./rebuild -k 6.6.12_5.15.50 -a true`：上記と同じ。各シリーズ内の最新カーネルに自動アップグレード。
-- `sudo ./rebuild -t btrfs -s 2560 -k 6.6.12`：btrfsファイルシステム、2560 MiBのROOTFS、カーネル6.6.12ですべてのモデルをビルド。
+- `sudo ./rebuild -t btrfs -s 3000 -k 6.6.12`：btrfsファイルシステム、3000 MiBのROOTFS、カーネル6.6.12ですべてのモデルをビルド。
 
 ## GitHub Actionsを使用したコンパイル
 
@@ -261,7 +261,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | armbian_kernel | 6.12.y_6.18.y | カーネルの[バージョン](https://github.com/ophub/kernel/releases/tag/kernel_stable)を設定。`-k`を参照 |
 | auto_kernel | true | 同じシリーズの最新バージョンのカーネルを自動的に採用するかどうかを設定。`-a`を参照 |
 | armbian_fstype | ext4 | システムのROOTFSパーティションのファイルシステムタイプを設定。`-t`を参照 |
-| armbian_size | 512/2560 | システムのBOOTFSおよびROOTFSパーティションのサイズを設定。`-s`を参照 |
+| armbian_size | 512/3000 | システムのBOOTFSおよびROOTFSパーティションのサイズを設定。`-s`を参照 |
 | armbian_files | false | カスタムArmbianファイルを追加。設定した場合、このディレクトリ内のすべてのファイルが[common-files](build-armbian/armbian-files/common-files)にコピーされます。ファイルが正しくオーバーレイされるよう、ディレクトリ構造はArmbianのルートディレクトリを反映する必要があります（例：デフォルト設定ファイルは`etc/default/`配下に配置）。 |
 | builder_name | なし | Armbianシステムのビルダー署名を設定。`-n`を参照 |
 
