@@ -1,0 +1,11 @@
+[Unit]
+Description=X98mini AV audio routing
+After=sound.target w1-wireless.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/sbin/x98mini-audio.sh
+
+[Install]
+WantedBy=multi-user.target
