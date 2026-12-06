@@ -1,0 +1,12 @@
+verbosity=7
+bootlogo=false
+console=both
+earlycon=on
+fdtfile=rockchip/rk3588-lckfb-tspi-4m.dtb
+rootdev=/dev/mmcblk0p2
+rootfstype=ext4
+rootflags=rw,errors=remount-ro
+overlay_prefix=rk3588
+overlays=
+extraargs=cma=256M
+usbstoragequirks=0x2537:0x1066:u,0x2537:0x1068:u
