@@ -1,0 +1,11 @@
+[Unit]
+Description=Amlogic W1 (W155S1) Wi-Fi + Bluetooth via SDIO/UART
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/local/sbin/w1-wireless.sh
+
+[Install]
+WantedBy=multi-user.target

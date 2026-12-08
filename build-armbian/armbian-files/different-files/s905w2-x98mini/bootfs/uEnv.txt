@@ -1,0 +1,4 @@
+LINUX=/zImage
+INITRD=/uInitrd
+FDT=/dtb/amlogic/meson-s4-s905w2-x98mini.dtb
+APPEND=root=LABEL=ROOTFS rootflags=data=writeback rw rootfstype=ext4 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 max_loop=128 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory swapaccount=1 video=HDMI-A-1:1920x1080@60 pd_ignore_unused clk_ignore_unused plymouth.enable=0
