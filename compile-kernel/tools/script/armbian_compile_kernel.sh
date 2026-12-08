@@ -379,7 +379,7 @@ toolchain_check() {
             [[ "${?}" -eq "0" ]] || error_msg "GNU toolchain file download failed."
 
             # Decompress the ARM GNU toolchain
-            tar -xJf ${toolchain_path}/${gun_file} -C ${toolchain_path}
+            tar -xJf "${toolchain_path}/${gun_file}" -C "${toolchain_path}" || error_msg "Failed to extract the ARM GNU toolchain."
             rm -f ${toolchain_path}/${gun_file}
 
             # List and check directory names, and change them all to lowercase
@@ -453,7 +453,7 @@ apply_patch() {
     if [[ -d "${kernel_patch_path}/common-kernel-patches" ]]; then
         echo -e "${INFO} Copying common kernel patches..."
         rm -f ${kernel_path}/${local_kernel_path}/*.patch
-        cp -vf ${kernel_patch_path}/common-kernel-patches/*.patch -t ${kernel_path}/${local_kernel_path} 2>/dev/null || true
+        cp -vf "${kernel_patch_path}/common-kernel-patches"/*.patch -t "${kernel_path}/${local_kernel_path}" 2>/dev/null || true
 
         cd ${kernel_path}/${local_kernel_path}
         for file in *.patch; do
@@ -469,7 +469,7 @@ apply_patch() {
     if [[ -d "${kernel_patch_path}/${local_kernel_path}" ]]; then
         echo -e "${INFO} Copying [ ${local_kernel_path} ] version dedicated kernel patches..."
         rm -f ${kernel_path}/${local_kernel_path}/*.patch
-        cp -vf ${kernel_patch_path}/${local_kernel_path}/*.patch -t ${kernel_path}/${local_kernel_path} 2>/dev/null || true
+        cp -vf "${kernel_patch_path}/${local_kernel_path}"/*.patch -t "${kernel_path}/${local_kernel_path}" 2>/dev/null || true
 
         cd ${kernel_path}/${local_kernel_path}
         for file in *.patch; do
@@ -548,7 +548,7 @@ get_kernel_config() {
     [[ "${?}" -eq 0 ]] || error_msg "Failed to clone the [ ${kernel_config_repo} ] repository."
 
     rm -rf ${config_path}/*
-    cp -f ${tmp_path}/${kernel_config_path}/${config_flavor}/config-* ${config_path}/
+    cp -f "${tmp_path}/${kernel_config_path}/${config_flavor}"/config-* "${config_path}/"
     [[ "${?}" -eq 0 ]] || error_msg "Failed to copy the kernel config file."
     echo -e "${INFO} Kernel config files [ ${config_flavor} ] downloaded to [ ${config_path} ]."
     echo -e "${INFO} Config files: \n$(ls -lh ${config_path}/ 2>/dev/null)"
@@ -575,14 +575,16 @@ collect_headers() {
     } >${obj_list}
 
     # Install related files to the specified directory
-    tar --exclude '*.orig' -c -f - -C ${kernel_path}/${local_kernel_path} -T ${head_list} | tar -xf - -C ${output_path}/header
-    tar --exclude '*.orig' -c -f - -T ${obj_list} | tar -xf - -C ${output_path}/header
+    set -o pipefail
+    tar --exclude '*.orig' -c -f - -C "${kernel_path}/${local_kernel_path}" -T "${head_list}" | tar -xf - -C "${output_path}/header" || error_msg "Failed to collect kernel header file lists."
+    tar --exclude '*.orig' -c -f - -T "${obj_list}" | tar -xf - -C "${output_path}/header" || error_msg "Failed to collect kernel headers."
+    set +o pipefail
 
     # Copy the necessary files to the specified directory
-    cp -af include/config "${output_path}/header/include"
-    cp -af include/generated "${output_path}/header/include"
-    cp -af arch/${SRC_ARCH}/include/generated "${output_path}/header/arch/${SRC_ARCH}/include"
-    cp -af .config Module.symvers ${output_path}/header
+    cp -af include/config "${output_path}/header/include" || error_msg "Failed to copy kernel include/config."
+    cp -af include/generated "${output_path}/header/include" || error_msg "Failed to copy generated kernel includes."
+    cp -af "arch/${SRC_ARCH}/include/generated" "${output_path}/header/arch/${SRC_ARCH}/include" || error_msg "Failed to copy generated architecture includes."
+    cp -af .config Module.symvers "${output_path}/header" || error_msg "Failed to copy kernel configuration headers."
 
     # Delete temporary files
     rm -f ${head_list} ${obj_list}
@@ -631,7 +633,7 @@ compile_env() {
     # Install kernel config template (mrproper above always wipes the previous .config)
     [[ -s "${config_path}/config-${kernel_verpatch}" ]] || error_msg "Missing [ config-${kernel_verpatch} ] template!"
     echo -e "${INFO} Copy [ ${config_path}/config-${kernel_verpatch} ] to [ .config ]"
-    cp -f ${config_path}/config-${kernel_verpatch} .config
+    cp -f "${config_path}/config-${kernel_verpatch}" .config || error_msg "Failed to copy the kernel configuration."
     # Clear kernel signature
     sed -i "s|CONFIG_LOCALVERSION=.*|CONFIG_LOCALVERSION=\"\"|" .config
 
@@ -750,13 +752,13 @@ generate_uinitrd() {
     mv -f /boot/{config-*,initrd.img-*,System.map-*,vmlinuz-*,uInitrd*,*Image} -t ${boot_backup_path} 2>/dev/null
     # Copy /boot related files into armbian system
     [[ -d "/boot" ]] || mkdir -p /boot
-    cp -f ${kernel_path}/${local_kernel_path}/System.map /boot/System.map-${kernel_outname}
-    cp -f ${kernel_path}/${local_kernel_path}/.config /boot/config-${kernel_outname}
-    cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/Image /boot/vmlinuz-${kernel_outname}
+    cp -f "${kernel_path}/${local_kernel_path}/System.map" "/boot/System.map-${kernel_outname}" || error_msg "Failed to copy System.map."
+    cp -f "${kernel_path}/${local_kernel_path}/.config" "/boot/config-${kernel_outname}" || error_msg "Failed to copy the kernel configuration to /boot."
+    cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/Image" "/boot/vmlinuz-${kernel_outname}" || error_msg "Failed to copy the kernel image to /boot."
     if [[ -z "${PLATFORM}" || "${PLATFORM}" =~ ^(rockchip|allwinner)$ ]]; then
-        cp -f /boot/vmlinuz-${kernel_outname} /boot/Image
+        cp -f "/boot/vmlinuz-${kernel_outname}" /boot/Image || error_msg "Failed to copy the kernel Image."
     else
-        cp -f /boot/vmlinuz-${kernel_outname} /boot/zImage
+        cp -f "/boot/vmlinuz-${kernel_outname}" /boot/zImage || error_msg "Failed to copy the kernel zImage."
     fi
     #echo -e "${INFO} Kernel copy results in the [ /boot ] directory: \n$(ls -l /boot) \n"
 
@@ -766,7 +768,7 @@ generate_uinitrd() {
     mv -f /usr/lib/modules/$(uname -r) -t ${modules_backup_path} 2>/dev/null
     # Copy modules files
     [[ -d "/usr/lib/modules" ]] || mkdir -p /usr/lib/modules
-    cp -rf ${output_path}/modules/lib/modules/${kernel_outname} -t /usr/lib/modules
+    cp -af "${output_path}/modules/lib/modules/${kernel_outname}" -t /usr/lib/modules || error_msg "Failed to copy kernel modules."
     #echo -e "${INFO} Kernel copy results in the [ /usr/lib/modules ] directory: \n$(ls -l /usr/lib/modules) \n"
 
     # COMPRESS: [ gzip | lzma | xz | zstd | lz4 ]
@@ -822,37 +824,37 @@ packit_dtbs() {
     echo -e "${STEPS} Packing the [ ${kernel_outname} ] dtbs packages..."
 
     cd ${output_path}/dtb/allwinner
-    cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner/*.dtb . 2>/dev/null
+    cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner"/*.dtb . 2>/dev/null
     [[ "${?}" -eq "0" ]] && {
         [[ -d "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner/overlay" ]] && {
             mkdir -p overlay
-            cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner/overlay/*.dtbo overlay/ 2>/dev/null
+            cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf dtb-allwinner-${kernel_outname}.tar.gz *
+        tar -czf "dtb-allwinner-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
         mv -f *.tar.gz ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-allwinner-${kernel_outname}.tar.gz ] file packaged successfully."
     }
 
     cd ${output_path}/dtb/amlogic
-    cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic/*.dtb . 2>/dev/null
+    cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic"/*.dtb . 2>/dev/null
     [[ "${?}" -eq "0" ]] && {
         [[ -d "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic/overlay" ]] && {
             mkdir -p overlay
-            cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic/overlay/*.dtbo overlay/ 2>/dev/null
+            cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf dtb-amlogic-${kernel_outname}.tar.gz *
+        tar -czf "dtb-amlogic-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
         mv -f *.tar.gz ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-amlogic-${kernel_outname}.tar.gz ] file packaged successfully."
     }
 
     cd ${output_path}/dtb/rockchip
-    cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip/*.dtb . 2>/dev/null
+    cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip"/*.dtb . 2>/dev/null
     [[ "${?}" -eq "0" ]] && {
         [[ -d "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip/overlay" ]] && {
             mkdir -p overlay
-            cp -f ${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip/overlay/*.dtbo overlay/ 2>/dev/null
+            cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf dtb-rockchip-${kernel_outname}.tar.gz *
+        tar -czf "dtb-rockchip-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
         mv -f *.tar.gz ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-rockchip-${kernel_outname}.tar.gz ] file packaged successfully."
     }
@@ -865,17 +867,17 @@ packit_kernel() {
     cd ${output_path}/boot
     rm -rf dtb-*
     chmod +x *
-    tar -czf boot-${kernel_outname}.tar.gz *
+    tar -czf "boot-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
     mv -f *.tar.gz ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ boot-${kernel_outname}.tar.gz ] file packaged successfully."
 
     cd ${output_path}/modules/lib/modules
-    tar -czf modules-${kernel_outname}.tar.gz *
+    tar -czf "modules-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
     mv -f *.tar.gz ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ modules-${kernel_outname}.tar.gz ] file packaged successfully."
 
     cd ${output_path}/header
-    tar -czf header-${kernel_outname}.tar.gz *
+    tar -czf "header-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
     mv -f *.tar.gz ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ header-${kernel_outname}.tar.gz ] file packaged successfully."
 }
@@ -891,11 +893,11 @@ create_debs_image() {
     mkdir -p ${image_dir}/{DEBIAN,boot,usr/lib/modules}
 
     # Copy boot files
-    cp -rf ${output_path}/boot/* ${image_dir}/boot/
+    cp -af "${output_path}/boot/." "${image_dir}/boot/" || error_msg "Failed to copy boot files into the deb package."
     rm -f ${image_dir}/boot/*.tar.gz 2>/dev/null
 
     # Copy modules files
-    cp -rf ${output_path}/modules/lib/modules/${kernel_outname} ${image_dir}/usr/lib/modules/
+    cp -af "${output_path}/modules/lib/modules/${kernel_outname}" "${image_dir}/usr/lib/modules/" || error_msg "Failed to copy modules into the deb package."
     rm -f ${image_dir}/usr/lib/modules/${kernel_outname}/{build,source} 2>/dev/null
 
     # Generate boot file list for preinst
@@ -1120,7 +1122,7 @@ create_debs_libc() {
     mkdir -p ${libc_dir}/{DEBIAN,usr/include}
 
     # Copy libc headers and organize for aarch64
-    cp -rf ${output_path}/libc_headers/include/* ${libc_dir}/usr/include/
+    cp -af "${output_path}/libc_headers/include/." "${libc_dir}/usr/include/" || error_msg "Failed to copy libc headers into the deb package."
 
     # Move arch-specific asm headers to aarch64-linux-gnu directory
     if [[ -d "${libc_dir}/usr/include/asm" ]]; then
@@ -1208,7 +1210,7 @@ create_debs_headers() {
     mkdir -p ${headers_dir}/{DEBIAN,usr/src}
 
     # Copy header files
-    cp -rf ${output_path}/header ${headers_dir}/usr/src/linux-headers-${kernel_outname}
+    cp -af "${output_path}/header" "${headers_dir}/usr/src/linux-headers-${kernel_outname}" || error_msg "Failed to copy headers into the deb package."
 
     # Create copyright file
     mkdir -p ${headers_dir}/usr/share/doc/${headers_pkg}
@@ -1347,7 +1349,7 @@ create_debs_dtb() {
         mkdir -p ${dtb_dir}/{DEBIAN,boot/dtb/${platform}}
 
         # Copy dtb files
-        cp -rf ${dtb_source}/* ${dtb_dir}/boot/dtb/${platform}/
+        cp -af "${dtb_source}/." "${dtb_dir}/boot/dtb/${platform}/" || error_msg "Failed to copy DTB files into the deb package."
 
         # Create copyright file
         mkdir -p ${dtb_dir}/usr/share/doc/${dtb_pkg}
@@ -1483,10 +1485,10 @@ compile_selection() {
     fi
 
     # Package all kernel tar files into a single tar.gz file
-    tar -czf ${kernel_version}.tar.gz ${kernel_version}
+    tar -czf "${kernel_version}.tar.gz" "${kernel_version}" || error_msg "Failed to create the final kernel archive."
     echo -e "${SUCCESS} All kernel tar packages packaged successfully."
     # Package all kernel deb files into a single tar.gz file
-    tar -czf deb-${kernel_version}.tar.gz deb-${kernel_version}
+    tar -czf "deb-${kernel_version}.tar.gz" "deb-${kernel_version}" || error_msg "Failed to create the final kernel archive."
     echo -e "${SUCCESS} All kernel deb packages packaged successfully."
 
     echo -e "${INFO} Kernel series files are stored in [ ${output_path} ]."

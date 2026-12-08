@@ -588,7 +588,7 @@ download_kernel() {
                     [[ "${_curl_ok}" -eq 1 ]] || error_msg "Failed to download the kernel files from the server."
 
                     # Decompress the kernel files
-                    tar -mxzf "${kernel_path}/${key}/${kernel_var}.tar.gz" -C "${kernel_path}/${key}" ||
+                    tar --no-same-owner -mxzf "${kernel_path}/${key}/${kernel_var}.tar.gz" -C "${kernel_path}/${key}" ||
                         error_msg "[ ${kernel_var} ] kernel decompression failed."
                 else
                     echo -e "${INFO} (${x}.${i}) [ ${key} - ${kernel_var} ] Kernel is in the local directory."
@@ -697,7 +697,7 @@ extract_armbian() {
 
     armbian_image_file="${tmp_aml_image}/armbian_${board}_${kernel}.img"
     rm -f ${armbian_image_file}
-    cp -f "${armbian_outputpath}/${armbian_rebuild_name}" "${armbian_image_file}"
+    cp -f "${armbian_outputpath}/${armbian_rebuild_name}" "${armbian_image_file}" || error_msg "Failed to copy the Armbian image."
 
     loop_old="$(losetup -P -f --show "${armbian_image_file}")"
     [[ -n "${loop_old}" ]] || error_msg "losetup ${armbian_image_file} failed."
@@ -882,33 +882,33 @@ copy_files() {
     fi
 
     # Copy the full Armbian image
-    cp -af ${tmp_armbian}/. ${tag_rootfs}
+    cp -af "${tmp_armbian}/." "${tag_rootfs}" || error_msg "Failed to copy the Armbian rootfs."
 
     # Copy the common files
-    [[ -d "${common_files}" ]] && cp -af --no-preserve=ownership ${common_files}/. ${tag_rootfs}
+    [[ -d "${common_files}" ]] && { cp -af --no-preserve=ownership "${common_files}/." "${tag_rootfs}" || error_msg "Failed to copy common rootfs files."; }
 
     # Copy the platform files
     platform_bootfs="${platform_files}/${PLATFORM}/bootfs"
     platform_rootfs="${platform_files}/${PLATFORM}/rootfs"
-    [[ -d "${platform_bootfs}" ]] && cp -rf ${platform_bootfs}/. ${tag_bootfs}
-    [[ -d "${platform_rootfs}" ]] && cp -af --no-preserve=ownership ${platform_rootfs}/. ${tag_rootfs}
+    [[ -d "${platform_bootfs}" ]] && { cp -rf "${platform_bootfs}/." "${tag_bootfs}" || error_msg "Failed to copy platform boot files."; }
+    [[ -d "${platform_rootfs}" ]] && { cp -af --no-preserve=ownership "${platform_rootfs}/." "${tag_rootfs}" || error_msg "Failed to copy platform rootfs files."; }
 
     # Copy the different files
     different_bootfs="${different_files}/${board}/bootfs"
     different_rootfs="${different_files}/${board}/rootfs"
-    [[ -d "${different_bootfs}" ]] && cp -rf ${different_bootfs}/. ${tag_bootfs}
-    [[ -d "${different_rootfs}" ]] && cp -af --no-preserve=ownership ${different_rootfs}/. ${tag_rootfs}
+    [[ -d "${different_bootfs}" ]] && { cp -rf "${different_bootfs}/." "${tag_bootfs}" || error_msg "Failed to copy board boot files."; }
+    [[ -d "${different_rootfs}" ]] && { cp -af --no-preserve=ownership "${different_rootfs}/." "${tag_rootfs}" || error_msg "Failed to copy board rootfs files."; }
 
     # Copy the bootloader files
     [[ -d "${tag_rootfs}/usr/lib/u-boot" ]] || mkdir -p "${tag_rootfs}/usr/lib/u-boot"
     [[ -n "${tag_rootfs}" && -d "${tag_rootfs}/usr/lib/u-boot" ]] && rm -rf "${tag_rootfs}/usr/lib/u-boot"/*
-    [[ -d "${bootloader_path}" ]] && cp -af --no-preserve=ownership "${bootloader_path}/." "${tag_rootfs}/usr/lib/u-boot"
+    [[ -d "${bootloader_path}" ]] && { cp -af --no-preserve=ownership "${bootloader_path}/." "${tag_rootfs}/usr/lib/u-boot" || error_msg "Failed to copy bootloader files."; }
 
     # Copy the Amlogic overload files
     [[ "${PLATFORM}" == "amlogic" ]] && {
         for au in "${amlogic_uboot[@]}"; do
             if [[ -f "${uboot_path}/${PLATFORM}/overload/u-boot-${au}" ]]; then
-                cp -f "${uboot_path}/${PLATFORM}/overload/u-boot-${au}" "${tag_bootfs}"
+                cp -f "${uboot_path}/${PLATFORM}/overload/u-boot-${au}" "${tag_bootfs}" || error_msg "Failed to copy the Amlogic overload file."
             else
                 error_msg "The [ u-boot-${au} ] file is missing in the [ ${uboot_path}/${PLATFORM}/overload ] directory."
             fi
@@ -938,16 +938,16 @@ replace_kernel() {
     [[ -s "${kernel_boot}" && -s "${kernel_dtb}" && -s "${kernel_modules}" && -s "${kernel_header}" ]] || error_msg "The 4 kernel missing."
 
     # 01. For /boot five files
-    tar -mxzf ${kernel_boot} -C ${tag_bootfs}
-    [[ "${PLATFORM}" == "allwinner" ]] && (cd ${tag_bootfs} && cp -f uInitrd-${kernel_name} uInitrd && cp -f vmlinuz-${kernel_name} Image)
-    [[ "${PLATFORM}" == "amlogic" ]] && (cd ${tag_bootfs} && cp -f uInitrd-${kernel_name} uInitrd && cp -f vmlinuz-${kernel_name} zImage)
+    tar --no-same-owner -mxzf "${kernel_boot}" -C "${tag_bootfs}" || error_msg "Failed to extract boot files."
+    [[ "${PLATFORM}" == "allwinner" ]] && { (cd "${tag_bootfs}" && cp -f "uInitrd-${kernel_name}" uInitrd && cp -f "vmlinuz-${kernel_name}" Image) || error_msg "Failed to prepare Allwinner boot files."; }
+    [[ "${PLATFORM}" == "amlogic" ]] && { (cd "${tag_bootfs}" && cp -f "uInitrd-${kernel_name}" uInitrd && cp -f "vmlinuz-${kernel_name}" zImage) || error_msg "Failed to prepare Amlogic boot files."; }
     [[ "${PLATFORM}" == "rockchip" ]] && (cd ${tag_bootfs} && ln -sf uInitrd-${kernel_name} uInitrd && ln -sf vmlinuz-${kernel_name} Image)
     [[ "$(ls ${tag_bootfs}/*${kernel_name} -l 2>/dev/null | grep "^-" | wc -l)" -ge "2" ]] || error_msg "The /boot files is missing."
     [[ "${PLATFORM}" == "amlogic" ]] && get_textoffset "${tag_bootfs}/zImage"
 
     # 02. For /boot/dtb/${PLATFORM}/*
     [[ -d "${tag_bootfs}/dtb/${PLATFORM}" ]] || mkdir -p ${tag_bootfs}/dtb/${PLATFORM}
-    tar -mxzf ${kernel_dtb} -C ${tag_bootfs}/dtb/${PLATFORM}
+    tar --no-same-owner -mxzf "${kernel_dtb}" -C "${tag_bootfs}/dtb/${PLATFORM}" || error_msg "Failed to extract DTB files."
     [[ "${PLATFORM}" == "rockchip" ]] && ln -sf dtb ${tag_bootfs}/dtb-${kernel_name}
     [[ "$(ls ${tag_bootfs}/dtb/${PLATFORM} -l 2>/dev/null | grep "^-" | wc -l)" -ge "2" ]] || error_msg "/boot/dtb/${PLATFORM} files is missing."
 
@@ -955,11 +955,11 @@ replace_kernel() {
     header_path="linux-headers-${kernel_name}"
     [[ -n "${tag_rootfs}" && -d "${tag_rootfs}/usr/src" ]] && rm -rf "${tag_rootfs}/usr/src"/linux-headers-* 2>/dev/null
     mkdir -p "${tag_rootfs}/usr/src/${header_path}"
-    tar -mxzf "${kernel_header}" -C "${tag_rootfs}/usr/src/${header_path}"
+    tar --no-same-owner -mxzf "${kernel_header}" -C "${tag_rootfs}/usr/src/${header_path}" || error_msg "Failed to extract kernel headers."
     [[ -d "${tag_rootfs}/usr/src/${header_path}/include" ]] || error_msg "/usr/src/${header_path}/include folder is missing."
 
     # 04. For /usr/lib/modules/${kernel_name}
-    tar -mxzf ${kernel_modules} -C ${tag_rootfs}/usr/lib/modules
+    tar --no-same-owner -mxzf "${kernel_modules}" -C "${tag_rootfs}/usr/lib/modules" || error_msg "Failed to extract kernel modules."
     (cd ${tag_rootfs}/usr/lib/modules/${kernel_name}/ && rm -f build source 2>/dev/null && ln -sf /usr/src/${header_path} build)
     [[ "$(ls ${tag_rootfs}/usr/lib/modules/${kernel_name} -l 2>/dev/null | grep "^d" | wc -l)" -eq "1" ]] || error_msg "/usr/lib/modules kernel folder is missing."
 
@@ -974,7 +974,7 @@ refactor_bootfs() {
     # Process Amlogic series boot partition files
     [[ "${PLATFORM}" == "amlogic" && "${need_overload}" == "yes" ]] && {
         if [[ -n "${UBOOT_OVERLOAD}" && -f "${UBOOT_OVERLOAD}" ]]; then
-            cp -f ${UBOOT_OVERLOAD} u-boot.ext
+            cp -f "${UBOOT_OVERLOAD}" u-boot.ext || error_msg "Failed to copy u-boot.ext."
             chmod +x u-boot.ext
         elif [[ -z "${UBOOT_OVERLOAD}" || ! -f "${UBOOT_OVERLOAD}" ]]; then
             error_msg "${board} Board does not support using ${kernel} kernel, missing u-boot."
