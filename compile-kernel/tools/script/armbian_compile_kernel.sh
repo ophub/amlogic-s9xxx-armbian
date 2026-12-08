@@ -830,8 +830,8 @@ packit_dtbs() {
             mkdir -p overlay
             cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/allwinner/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf "dtb-allwinner-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-        mv -f *.tar.gz ${output_path}/${kernel_version}
+        tar -czf "${output_path}/dtb-allwinner-${kernel_outname}.tar.gz" -C "${output_path}/dtb/allwinner" . || error_msg "Failed to create the kernel archive."
+        mv -f "${output_path}/dtb-allwinner-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-allwinner-${kernel_outname}.tar.gz ] file packaged successfully."
     }
 
@@ -842,8 +842,8 @@ packit_dtbs() {
             mkdir -p overlay
             cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/amlogic/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf "dtb-amlogic-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-        mv -f *.tar.gz ${output_path}/${kernel_version}
+        tar -czf "${output_path}/dtb-amlogic-${kernel_outname}.tar.gz" -C "${output_path}/dtb/amlogic" . || error_msg "Failed to create the kernel archive."
+        mv -f "${output_path}/dtb-amlogic-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-amlogic-${kernel_outname}.tar.gz ] file packaged successfully."
     }
 
@@ -854,8 +854,8 @@ packit_dtbs() {
             mkdir -p overlay
             cp -f "${kernel_path}/${local_kernel_path}/arch/${SRC_ARCH}/boot/dts/rockchip/overlay"/*.dtbo overlay/ 2>/dev/null
         }
-        tar -czf "dtb-rockchip-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-        mv -f *.tar.gz ${output_path}/${kernel_version}
+        tar -czf "${output_path}/dtb-rockchip-${kernel_outname}.tar.gz" -C "${output_path}/dtb/rockchip" . || error_msg "Failed to create the kernel archive."
+        mv -f "${output_path}/dtb-rockchip-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
         echo -e "${SUCCESS} The [ dtb-rockchip-${kernel_outname}.tar.gz ] file packaged successfully."
     }
 }
@@ -867,18 +867,18 @@ packit_kernel() {
     cd ${output_path}/boot
     rm -rf dtb-*
     chmod +x *
-    tar -czf "boot-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-    mv -f *.tar.gz ${output_path}/${kernel_version}
+    tar -czf "${output_path}/boot-${kernel_outname}.tar.gz" -C "${output_path}/boot" . || error_msg "Failed to create the kernel archive."
+    mv -f "${output_path}/boot-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ boot-${kernel_outname}.tar.gz ] file packaged successfully."
 
     cd ${output_path}/modules/lib/modules
-    tar -czf "modules-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-    mv -f *.tar.gz ${output_path}/${kernel_version}
+    tar -czf "${output_path}/modules-${kernel_outname}.tar.gz" -C "${output_path}/modules/lib/modules" . || error_msg "Failed to create the kernel archive."
+    mv -f "${output_path}/modules-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ modules-${kernel_outname}.tar.gz ] file packaged successfully."
 
     cd ${output_path}/header
-    tar -czf "header-${kernel_outname}.tar.gz" . || error_msg "Failed to create the kernel archive."
-    mv -f *.tar.gz ${output_path}/${kernel_version}
+    tar -czf "${output_path}/header-${kernel_outname}.tar.gz" -C "${output_path}/header" . || error_msg "Failed to create the kernel archive."
+    mv -f "${output_path}/header-${kernel_outname}.tar.gz" ${output_path}/${kernel_version}
     echo -e "${SUCCESS} The [ header-${kernel_outname}.tar.gz ] file packaged successfully."
 }
 

@@ -601,49 +601,50 @@ backup_kernel() {
 
     # Create temporary file directory
     kernel_tmp_path="$(mktemp -d)"
-    cd ${kernel_tmp_path}
+    mkdir -p "${kernel_tmp_path}/staging"
+    cd "${kernel_tmp_path}/staging"
 
     # 1. Pack the boot-*.tar.gz file
-    rm -rf *
+    rm -rf ./* ./.??*
     # Avoid passing the literal glob to [ cp ] when no matching files exist.
     boot_files=(/boot/*-${kernel_uname})
     if [[ -e "${boot_files[0]}" ]]; then
-        cp -af "${boot_files[@]}" -t . || error_msg "(1/4) Failed to copy [ /boot/*-${kernel_uname} ] files."
+        cp -rLf "${boot_files[@]}" -t . || error_msg "(1/4) Failed to copy [ /boot/*-${kernel_uname} ] files."
     else
         error_msg "(1/4) No [ /boot/*-${kernel_uname} ] files found to back up."
     fi
     rm -rf dtb*
     chmod +x *
-    tar -czf "boot-${kernel_uname}.tar.gz" . || error_msg "Failed to create the boot backup archive."
-    mv -f *.tar.gz ${backup_path}/${current_kernel}
+    tar -czf "${kernel_tmp_path}/boot-${kernel_uname}.tar.gz" -C "${kernel_tmp_path}/staging" . || error_msg "Failed to create the boot backup archive."
+    mv -f "${kernel_tmp_path}/boot-${kernel_uname}.tar.gz" ${backup_path}/${current_kernel}
     [[ "${?}" -ne "0" ]] && error_msg "(1/4) Failed to move [ boot-${kernel_uname}.tar.gz ] files."
     echo -e "${INFO} (1/4) Backup of [ boot-${kernel_uname}.tar.gz ] succeeded."
 
     # 2. Pack the dtb-*.tar.gz file
-    rm -rf *
+    rm -rf ./* ./.??*
     cp -af "/boot/dtb/${PLATFORM}/." .
     [[ "${?}" -ne "0" ]] && error_msg "(2/4) Failed to copy [ /boot/dtb/${PLATFORM}/* ] files."
-    tar -czf "dtb-${PLATFORM}-${kernel_uname}.tar.gz" . || error_msg "Failed to create the DTB backup archive."
-    mv -f *.tar.gz ${backup_path}/${current_kernel}
+    tar -czf "${kernel_tmp_path}/dtb-${PLATFORM}-${kernel_uname}.tar.gz" -C "${kernel_tmp_path}/staging" . || error_msg "Failed to create the DTB backup archive."
+    mv -f "${kernel_tmp_path}/dtb-${PLATFORM}-${kernel_uname}.tar.gz" ${backup_path}/${current_kernel}
     [[ "${?}" -ne "0" ]] && error_msg "(2/4) Failed to move [ dtb-${PLATFORM}-${kernel_uname}.tar.gz ] files."
     echo -e "${INFO} (2/4) Backup of [ dtb-${PLATFORM}-${kernel_uname}.tar.gz ] succeeded."
 
     # 3. Pack the modules-*.tar.gz file
-    rm -rf *
+    rm -rf ./* ./.??*
     cp -af "/usr/lib/modules/${kernel_uname}" -t .
     [[ "${?}" -ne "0" ]] && error_msg "(3/4) Failed to copy [ /usr/lib/modules/${kernel_uname} ] files."
-    tar -czf "modules-${kernel_uname}.tar.gz" . || error_msg "Failed to create the modules backup archive."
-    mv -f *.tar.gz ${backup_path}/${current_kernel}
+    tar -czf "${kernel_tmp_path}/modules-${kernel_uname}.tar.gz" -C "${kernel_tmp_path}/staging" . || error_msg "Failed to create the modules backup archive."
+    mv -f "${kernel_tmp_path}/modules-${kernel_uname}.tar.gz" ${backup_path}/${current_kernel}
     [[ "${?}" -ne "0" ]] && error_msg "(3/4) Failed to move [ modules-${kernel_uname}.tar.gz ] files."
     echo -e "${INFO} (3/4) Backup of [ modules-${kernel_uname}.tar.gz ] succeeded."
 
     # 4. Pack the header-*.tar.gz file, header file is optional
     if [[ -d "/usr/src/linux-headers-${kernel_uname}" ]]; then
-        rm -rf *
+        rm -rf ./* ./.??*
         cp -af "/usr/src/linux-headers-${kernel_uname}/." .
         [[ "${?}" -ne "0" ]] && error_msg "(4/4) Failed to copy [ /usr/src/linux-headers-${kernel_uname} ] files."
-        tar -czf "header-${kernel_uname}.tar.gz" . || error_msg "Failed to create the headers backup archive."
-        mv -f *.tar.gz ${backup_path}/${current_kernel}
+        tar -czf "${kernel_tmp_path}/header-${kernel_uname}.tar.gz" -C "${kernel_tmp_path}/staging" . || error_msg "Failed to create the headers backup archive."
+        mv -f "${kernel_tmp_path}/header-${kernel_uname}.tar.gz" ${backup_path}/${current_kernel}
         [[ "${?}" -ne "0" ]] && error_msg "(4/4) Failed to move [ header-${kernel_uname}.tar.gz ] files."
         echo -e "${INFO} (4/4) Backup of [ header-${kernel_uname}.tar.gz ] succeeded."
     else
@@ -804,7 +805,7 @@ update_tar_kernel() {
     rm -rf /boot/uInitrd /boot/Image /boot/zImage /boot/dtb-*
 
     # 01. For /boot five files
-    cp -af "${boot_stage}/." /boot/ || {
+    cp -rLf "${boot_stage}/." /boot/ || {
         rm -rf "${boot_stage}"
         error_msg "Failed to copy staged /boot files into /boot."
     }
@@ -1119,7 +1120,7 @@ sos_kernel() {
     # 02. For /usr/lib/modules/${system_kernel}
     if [[ -d "${rescue_path}/rootfs/usr/lib/modules" ]]; then
         cd ${rescue_path}/rootfs/usr/lib/modules
-        rm -rf *
+        rm -rf ./* ./.??*
         cp -af "/usr/lib/modules/${system_kernel}" -t .
         [[ "${?}" -ne "0" ]] && error_msg "(2/3) [ modules ] kernel files rescue failed."
         echo -e "${INFO} (2/3) [ modules ] kernel files rescue succeeded."
