@@ -110,6 +110,8 @@ uboot_meson_sm1=("x96maxplus.bin" "ugoos-x3.bin" "tx3-qz.bin" "tx3-bz.bin" "skyw
 uboot_meson_sc2=("s905x4.bin")
 uboot_meson_gxbb=("p201.bin" "s905.bin")
 uboot_meson_gxlx4=("s905x-s912.bin")
+uboot_meson_s4=("s905x-s912.bin")
+
 # Initialize the build device
 build_board="all"
 # Set Armbian size (Unit: MiB, boot_mb >= 256, root_mb >= 2048)

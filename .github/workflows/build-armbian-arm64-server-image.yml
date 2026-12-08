@@ -189,6 +189,7 @@ on:
           - s905w-w95
           - s905w-x96-mini
           - s905w-x96w
+          - s905w2-x98mini
           - s905x
           - s905x-b860h
           - s905x-nexbox-a95x
@@ -275,7 +276,6 @@ on:
           - x96-max-plus-ultra
           - x98h
           - x98h-100mb
-          - s905w2-x98mini
           - xiaobao
           - xingyicloud
           - ydzy-box
