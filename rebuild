@@ -1286,6 +1286,12 @@ refactor_rootfs() {
         done
     }
 
+    # Use the board-specific Realtek RTL8822CS Bluetooth config (UART at 1 Mbaud) on ty1612
+    [[ "${board}" == "s905l3b-ty1612" ]] && {
+        local bt_dir="${tag_rootfs}/usr/lib/firmware/rtl_bt"
+        [[ -s "${bt_dir}/rtl8822cs_config_2.bin" ]] && cp -f "${bt_dir}/rtl8822cs_config_2.bin" "${bt_dir}/rtl8822cs_config.bin"
+    }
+
     # Get random macaddr
     mac_hexchars="0123456789ABCDEF"
     mac_end=$(for i in {1..6}; do echo -n ${mac_hexchars:$((${RANDOM} % 16)):1}; done | sed -e 's/\(..\)/:\1/g')
