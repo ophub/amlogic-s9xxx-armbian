@@ -1413,7 +1413,7 @@ done
 if [[ "DTB_FAMILY" == "rockchip64" || "DTB_PLATFORM" == "rockchip" ]]; then
     # Create dtb symlink for rockchip platform (matches armbian-update behavior)
     cd /boot
-    [[ -d dtb ]] && ln -sf dtb dtb-\${CURRENT_KERNEL}
+    [[ -d dtb ]] && ln -sfn dtb dtb-\${CURRENT_KERNEL}
 fi
 
 exit 0

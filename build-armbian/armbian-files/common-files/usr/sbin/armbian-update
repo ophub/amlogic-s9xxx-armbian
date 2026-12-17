@@ -821,7 +821,7 @@ update_tar_kernel() {
     # 02. For /boot/dtb/${PLATFORM}/*
     [[ -d "/boot/dtb/${PLATFORM}" ]] || mkdir -p /boot/dtb/${PLATFORM}
     tar --no-same-owner -mxzf "dtb-${PLATFORM}-${kernel_name}.tar.gz" -C "/boot/dtb/${PLATFORM}" || error_msg "Failed to extract DTB files."
-    [[ "${PLATFORM}" == "rockchip" ]] && ln -sf dtb /boot/dtb-${kernel_name}
+    [[ "${PLATFORM}" == "rockchip" ]] && ln -sfn dtb /boot/dtb-${kernel_name}
     [[ "$(ls /boot/dtb/${PLATFORM} -l 2>/dev/null | grep "^-" | wc -l)" -ge "2" ]] || error_msg "/boot/dtb/${PLATFORM} files is missing."
     echo -e "${INFO} (2/4) Unpacking [ dtb-${PLATFORM}-${kernel_name}.tar.gz ] succeeded."
 
