@@ -424,6 +424,10 @@ create_partition() {
         BLANK1="700" # WXY-OES(A311D), WXY-OES-Plus(s922x): Must skip [ 700 MiB ]
         BOOT="512"
         BLANK2="0"
+    elif [[ "${AMLOGIC_SOC}" == "s922x" ]]; then
+        BLANK1="68"
+        BOOT="512"
+        BLANK2="956"
     else
         BLANK1="68"
         BOOT="512"   # S905x3: A total of [ 1120 MiB ] can be used in this block, and the remaining [ 608 MiB ] can be used.
