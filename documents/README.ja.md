@@ -459,11 +459,11 @@ docker rm -f armbian-resolute
 
 ## 9. Armbian カーネルのコンパイル
 
-Ubuntu、Debian、Armbian システムでのカーネルコンパイルをサポートしており、ローカルコンパイルと GitHub Actions クラウドコンパイルの両方に対応しています。詳細な方法については [カーネルコンパイル説明](../../compile-kernel/README.ja.md) を参照してください。
+Ubuntu、Debian、Armbian システムでのカーネルコンパイルをサポートしており、ローカルコンパイルと GitHub Actions クラウドコンパイルの両方に対応しています。詳細な方法については [カーネルコンパイル説明](../compile-kernel/README.ja.md) を参照してください。
 
 ### 9.1 カスタムカーネルパッチの追加方法
 
-カーネルパッチディレクトリ [tools/patch](../../compile-kernel/tools/patch) に共通カーネルパッチディレクトリ（`common-kernel-patches`）、または `カーネルソースリポジトリと同名` のディレクトリがある場合（例：[linux-5.15.y](https://github.com/unifreq/linux-5.15.y)）、`-p true` でカーネルパッチを自動適用できます。パッチディレクトリの命名規則は以下の通りです：
+カーネルパッチディレクトリ [tools/patch](../compile-kernel/tools/patch) に共通カーネルパッチディレクトリ（`common-kernel-patches`）、または `カーネルソースリポジトリと同名` のディレクトリがある場合（例：[linux-5.15.y](https://github.com/unifreq/linux-5.15.y)）、`-p true` でカーネルパッチを自動適用できます。パッチディレクトリの命名規則は以下の通りです：
 
 ```shell
 ~/amlogic-s9xxx-armbian
