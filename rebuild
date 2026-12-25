@@ -943,7 +943,7 @@ replace_kernel() {
     tar --no-same-owner -mxzf "${kernel_boot}" -C "${tag_bootfs}" || error_msg "Failed to extract boot files."
     [[ "${PLATFORM}" == "allwinner" ]] && { (cd "${tag_bootfs}" && cp -f "uInitrd-${kernel_name}" uInitrd && cp -f "vmlinuz-${kernel_name}" Image) || error_msg "Failed to prepare Allwinner boot files."; }
     [[ "${PLATFORM}" == "amlogic" ]] && { (cd "${tag_bootfs}" && cp -f "uInitrd-${kernel_name}" uInitrd && cp -f "vmlinuz-${kernel_name}" zImage) || error_msg "Failed to prepare Amlogic boot files."; }
-    [[ "${PLATFORM}" == "rockchip" ]] && (cd ${tag_bootfs} && ln -sf uInitrd-${kernel_name} uInitrd && ln -sf vmlinuz-${kernel_name} Image)
+    [[ "${PLATFORM}" == "rockchip" ]] && (cd "${tag_bootfs}" && ln -sf "uInitrd-${kernel_name}" uInitrd && ln -sf "vmlinuz-${kernel_name}" Image)
     [[ "$(ls ${tag_bootfs}/*${kernel_name} -l 2>/dev/null | grep "^-" | wc -l)" -ge "2" ]] || error_msg "The /boot files is missing."
     [[ "${PLATFORM}" == "amlogic" ]] && get_textoffset "${tag_bootfs}/zImage"
 
@@ -962,8 +962,8 @@ replace_kernel() {
 
     # 04. For /usr/lib/modules/${kernel_name}
     tar --no-same-owner -mxzf "${kernel_modules}" -C "${tag_rootfs}/usr/lib/modules" || error_msg "Failed to extract kernel modules."
-    (cd ${tag_rootfs}/usr/lib/modules/${kernel_name}/ && rm -f build source 2>/dev/null && ln -sf /usr/src/${header_path} build)
-    [[ "$(ls ${tag_rootfs}/usr/lib/modules/${kernel_name} -l 2>/dev/null | grep "^d" | wc -l)" -ge "1" ]] || error_msg "/usr/lib/modules kernel folder is missing."
+    (cd "${tag_rootfs}/usr/lib/modules/${kernel_name}/" && rm -f build source 2>/dev/null && ln -sf "/usr/src/${header_path}" build)
+    [[ -d "${tag_rootfs}/usr/lib/modules/${kernel_name}" ]] || error_msg "/usr/lib/modules/${kernel_name} folder is missing."
 
     # Special procedures for flashing specific boards
     [[ "${adjust_kernel_files}" == "yes" ]] && adjust_kernel_files_cmd
