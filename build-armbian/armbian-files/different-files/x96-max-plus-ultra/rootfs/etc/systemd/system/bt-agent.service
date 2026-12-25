@@ -1,0 +1,12 @@
+[Unit]
+Description=Bluetooth pairing agent (NoInputNoOutput) for X96 Max Plus Ultra
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+ExecStart=/usr/local/sbin/bt-agent.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

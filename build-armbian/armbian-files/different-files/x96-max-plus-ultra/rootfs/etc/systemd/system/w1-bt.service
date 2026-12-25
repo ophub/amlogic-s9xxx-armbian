@@ -6,7 +6,7 @@ Wants=w1-wireless.service
 [Service]
 Type=forking
 ExecStartPre=/usr/local/sbin/w1-bt-prep.sh
-ExecStart=/usr/sbin/aml_hciattach -d 1 /dev/ttyS2 aml
+ExecStart=/usr/sbin/aml_hciattach -d 1 /dev/ttyS1 aml
 Restart=on-failure
 RestartSec=3
 
