@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply X96AUDIO DAPM mixer settings (X96 Max Plus Ultra)
+After=sound.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sh -c 'i=0; while [ $i -lt 40 ] && ! grep -q X96AUDIO /proc/asound/cards 2>/dev/null; do sleep 0.5; i=$((i+1)); done; exit 0'
+ExecStart=-/usr/local/sbin/x96-audio-mixer.sh
+
+[Install]
+WantedBy=multi-user.target

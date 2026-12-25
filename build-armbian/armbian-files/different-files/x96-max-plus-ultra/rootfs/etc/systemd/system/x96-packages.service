@@ -1,0 +1,12 @@
+[Unit]
+Description=Install extra packages for X96 Max Plus Ultra (bluez, ir-keytable)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/x96-packages.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/x96-packages.sh
+
+[Install]
+WantedBy=multi-user.target
