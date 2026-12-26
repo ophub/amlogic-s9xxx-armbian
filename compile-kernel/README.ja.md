@@ -50,7 +50,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -n | CustomName | カーネルのカスタム署名を設定します。例えば `-ophub` に設定すると、生成されるカーネル名は `5.15.100-ophub` になります。署名にスペースを含めないでください。デフォルト値：`-ophub` |
 | -g | GenerateNameSuffix | カーネルパッケージ名にカスタム署名のサフィックスを追加するかどうかを設定します。デフォルトではカーネルバージョンのみで命名されます（例：`5.15.100.tar.gz`）。`true` に設定すると、バージョン番号の後に署名が追加されます（例：`5.15.100-ophub.tar.gz`）。選択肢：`true / false`。デフォルト値：`false` |
 | -t | Toolchain | カーネルコンパイルのツールチェーンを設定します。選択肢：`clang / gcc / gcc-<version>`。デフォルト値：`gcc` |
-| -z | CompressFormat | カーネル内の initrd で使用する圧縮フォーマットを設定します。選択肢：`xz / gzip / zstd / lzma`。デフォルト値：`xz` |
+| -z | CompressFormat | カーネル内の initrd で使用する圧縮フォーマットを設定します。選択肢：`xz / gzip / zstd / lzma`。デフォルト値：`gzip` |
 | -s | SilentLog | コンパイル時にサイレントモードを有効にしてログ出力を削減するかどうかを設定します。選択肢：`true / false`。デフォルト値：`false` |
 | -l | EnableLog | コンパイルプロセスをログファイルに記録するかどうかを設定します：`/var/log/kernel_compile_*.log`。選択肢：`true / false`。デフォルト値：`false` |
 | -c | CcacheClear | コンパイル前に ccache キャッシュをクリアするかどうかを設定します。選択肢：`true / false`。デフォルト値：`false` |
@@ -108,7 +108,7 @@ uses: YOUR-REPO/amlogic-s9xxx-armbian@main
 | kernel_config | false | デフォルトでは [tools/config](tools/config) ディレクトリの設定テンプレートを使用します。リポジトリ内のカーネル設定ファイルが保存されているディレクトリを指定できます。例：`kernel/config_path`。このディレクトリの設定テンプレートはカーネルメジャーバージョンで命名する必要があります。例：`config-5.10`、`config-5.15` など。 |
 | kernel_patch | false | リポジトリ内のカスタムカーネルパッチファイルのディレクトリを指定します。このパラメータを設定すると、コンパイル前に指定ディレクトリからパッチファイルを自動ダウンロードします。未設定の場合はスキップします。 |
 | auto_patch | false | カスタムカーネルパッチを適用するかどうかを設定します。デフォルト値：`false`。機能は `-p` を参照 |
-| compress_format | xz | カーネル内の initrd で使用する圧縮フォーマットを設定します。デフォルト値：`xz`。機能は `-z` を参照 |
+| compress_format | gzip | カーネル内の initrd で使用する圧縮フォーマットを設定します。デフォルト値：`gzip`。機能は `-z` を参照 |
 | silent_log | false | コンパイル時にサイレントモードを有効にしてログ出力を削減するかどうかを設定します。デフォルト値：`false`。機能は `-s` を参照 |
 | enable_log | false | コンパイルプロセスをログファイルに記録するかどうかを設定します：`/var/log/kernel_compile_*.log`。デフォルト値：`false`。機能は `-l` を参照 |
 | ccache_clear | false | コンパイル前に ccache キャッシュをクリアするかどうかを設定します。デフォルト値：`false`。機能は `-c` を参照 |

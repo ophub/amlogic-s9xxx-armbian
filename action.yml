@@ -96,7 +96,7 @@ inputs:
   compress_format:
     description: "Set the initrd compression format"
     required: false
-    default: "xz"
+    default: ""
   delete_source:
     description: "Set whether to delete the kernel source"
     required: false

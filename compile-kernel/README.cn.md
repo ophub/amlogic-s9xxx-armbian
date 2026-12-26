@@ -50,7 +50,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -n | CustomName | 设置内核自定义签名。例如设为 `-ophub` 时，生成的内核名称为 `5.15.100-ophub`。签名中请勿包含空格。默认值：`-ophub` |
 | -g | GenerateNameSuffix | 设置是否在内核包名称中追加自定义签名后缀。默认仅以内核版本命名，例如 `5.15.100.tar.gz`；设为 `true` 时，将在版本号后追加签名，例如 `5.15.100-ophub.tar.gz`。可选项：`true / false`。默认值：`false` |
 | -t | Toolchain | 设置编译内核的工具链。可选项：`clang / gcc / gcc-<version>`。默认值：`gcc` |
-| -z | CompressFormat | 设置内核中 initrd 使用的压缩格式。可选项：`xz / gzip / zstd / lzma`。默认值：`xz` |
+| -z | CompressFormat | 设置内核中 initrd 使用的压缩格式。可选项：`xz / gzip / zstd / lzma`。默认值：`gzip` |
 | -s | SilentLog | 设置编译时是否启用静默模式以减少日志输出。可选项：`true / false`。默认值：`false` |
 | -l | EnableLog | 设置是否将编译过程记录到日志文件：`/var/log/kernel_compile_*.log`。可选项：`true / false`。默认值：`false` |
 | -c | CcacheClear | 设置编译前是否清除 ccache 缓存。可选项：`true / false`。默认值：`false` |
@@ -108,7 +108,7 @@ uses: YOUR-REPO/amlogic-s9xxx-armbian@main
 | kernel_config | false | 默认使用 [tools/config](tools/config) 目录下的配置模板。可指定你仓库中存放内核配置文件的目录，如 `kernel/config_path`。该目录下的配置模板须以内核主版本命名，如 `config-5.10`、`config-5.15` 等。 |
 | kernel_patch | false | 指定你仓库中自定义内核补丁文件的目录。若设置此参数，编译前将自动从指定目录下载补丁文件；未设置则跳过。 |
 | auto_patch | false | 设置是否应用自定义内核补丁。默认值：`false`。功能参考 `-p` |
-| compress_format | xz | 设置内核中 initrd 使用的压缩格式。默认值：`xz`。功能参考 `-z` |
+| compress_format | gzip | 设置内核中 initrd 使用的压缩格式。默认值：`gzip`。功能参考 `-z` |
 | silent_log | false | 设置编译时是否启用静默模式以减少日志输出。默认值：`false`。功能参考 `-s` |
 | enable_log | false | 设置是否将编译过程记录到日志文件：`/var/log/kernel_compile_*.log`。默认值：`false`。功能参考 `-l` |
 | ccache_clear | false | 设置编译前是否清除 ccache 缓存。默认值：`false`。功能参考 `-c` |

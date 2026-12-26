@@ -86,7 +86,7 @@ package_list="all"
 # Set whether to append a custom signature suffix to the kernel package name, options: [ true / false ]
 generate_name_suffix="false"
 # Set the compression format, options: [ gzip / lzma / xz / zstd ]
-compress_format="xz"
+compress_format="gzip"
 # Set whether to clear ccache before compiling the kernel, options: [ true / false ]
 ccache_clear="false"
 # Set whether to automatically delete the source code after the kernel is compiled
@@ -708,7 +708,7 @@ compile_kernel() {
     # Make kernel
     echo -e "${STEPS} Compiling kernel [ ${local_kernel_path} ]..."
     make ${silent_print} ${MAKE_SET_STRING} CC="${CC}" LD="${LD}" Image modules dtbs -j${PROCESS}
-    #make ${MAKE_SET_STRING} CC="${CC}" LD="${LD}" bindeb-pkg KDEB_COMPRESS=xz KBUILD_DEBARCH=arm64 -j${PROCESS}
+    #make ${MAKE_SET_STRING} CC="${CC}" LD="${LD}" bindeb-pkg KDEB_COMPRESS=gzip KBUILD_DEBARCH=arm64 -j${PROCESS}
     [[ "${?}" -eq "0" ]] && echo -e "${SUCCESS} The kernel compiled successfully." || error_msg "Kernel compilation failed."
 
     # Install modules
@@ -773,8 +773,8 @@ generate_uinitrd() {
 
     # COMPRESS: [ gzip | lzma | xz | zstd | lz4 ]
     [[ "${compress_format}" =~ ^(gzip|lzma|xz|zstd|lz4)$ ]] || {
-        echo -e "${WARNING} The compression format [ ${compress_format} ] is invalid, reset to [ xz ] format."
-        compress_format="xz"
+        echo -e "${WARNING} The compression format [ ${compress_format} ] is invalid, reset to [ gzip ] format."
+        compress_format="gzip"
     }
     compress_initrd_file="/etc/initramfs-tools/initramfs.conf"
     if [[ -f "${compress_initrd_file}" ]]; then

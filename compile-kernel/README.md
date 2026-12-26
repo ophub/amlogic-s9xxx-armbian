@@ -50,7 +50,7 @@ You can compile the kernel directly in an [Armbian](https://github.com/ophub/aml
 | -n | CustomName | Sets the custom signature appended to the kernel version. For example, setting `-ophub` produces a kernel named `5.15.100-ophub`. Do not include spaces in the custom signature. Default: `-ophub` |
 | -g | GenerateNameSuffix | Whether to append a custom signature suffix to the kernel package name. By default, the package is named using only the kernel version, e.g. `5.15.100.tar.gz`; when set to `true`, a signature is appended after the version, e.g. `5.15.100-ophub.tar.gz`. Options: `true / false`. Default: `false` |
 | -t | Toolchain | Sets the toolchain for kernel compilation. Options: `clang / gcc / gcc-<version>`. Default: `gcc` |
-| -z | CompressFormat | Sets the compression format for initrd in the kernel. Options: `xz / gzip / zstd / lzma`. Default: `xz` |
+| -z | CompressFormat | Sets the compression format for initrd in the kernel. Options: `xz / gzip / zstd / lzma`. Default: `gzip` |
 | -s | SilentLog | Sets whether to enable silent mode to reduce log output during compilation. Options: `true / false`. Default: `false` |
 | -l | EnableLog | Sets whether to log the kernel compilation process to a file: `/var/log/kernel_compile_*.log`. Options: `true / false`. Default: `false` |
 | -c | CcacheClear | Sets whether to clear the ccache before compilation. Options: `true / false`. Default: `false` |
@@ -108,7 +108,7 @@ These parameters correspond to the `local compilation commands`. Refer to the de
 | kernel_config | false | By default, uses the configuration templates in the [tools/config](tools/config) directory. You can specify the directory in your repository containing kernel configuration files, e.g., `kernel/config_path`. The configuration files in that directory must follow the naming convention based on major kernel version, e.g., `config-5.10`, `config-5.15`, etc. |
 | kernel_patch | false | Sets the directory in your repository containing custom kernel patch files. If specified, patch files are automatically downloaded from the designated directory before compilation. If not set, this step is skipped. |
 | auto_patch | false | Sets whether to apply custom kernel patches. Default: `false`. Refer to `-p` for details. |
-| compress_format | xz | Sets the compression format for initrd in the kernel. Default: `xz`. Refer to `-z` for details. |
+| compress_format | gzip | Sets the compression format for initrd in the kernel. Default: `gzip`. Refer to `-z` for details. |
 | silent_log | false | Sets whether to enable silent mode to reduce log output during compilation. Default: `false`. Refer to `-s` for details. |
 | enable_log | false | Sets whether to log the kernel compilation process to a file: `/var/log/kernel_compile_*.log`. Default: `false`. Refer to `-l` for details. |
 | ccache_clear | false | Sets whether to clear the ccache before compilation. Default: `false`. Refer to `-c` for details. |
