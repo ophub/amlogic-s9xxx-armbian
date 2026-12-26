@@ -51,6 +51,7 @@ on:
         description: "Keyword of the keep releases."
         required: false
         default: "v0/server_/kernel_"
+        type: string
       delete_workflows:
         description: "Delete workflows records?"
         required: true
@@ -79,6 +80,7 @@ on:
         description: "keywords for keep workflows."
         required: false
         default: ""
+        type: string
       out_log:
         description: "Output detailed JSON logs."
         required: false

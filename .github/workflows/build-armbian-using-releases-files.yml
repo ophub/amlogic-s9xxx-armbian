@@ -335,15 +335,11 @@ on:
         options:
           - ext4
           - btrfs
-      armbian_edition:
-        description: "Select image edition type."
+      armbian_size:
+        description: "Set the image partition size."
         required: false
-        default: "server"
-        type: choice
-        options:
-          - server
-          - desktop
-          - beta
+        default: "512/3000"
+        type: string
       builder_name:
         description: "Set Armbian builder signature."
         required: false
@@ -476,7 +472,7 @@ jobs:
                -o "${armbian_buildpath}/${armbian_filename}"
           [[ "${?}" -ne "0" ]] && echo "Error: Download failed." && exit 1
 
-          echo "build_tag=Armbian_${{ matrix.release }}_arm64_${{ inputs.armbian_edition }}_$(date +"%Y.%m")" >> ${GITHUB_ENV}
+          echo "build_tag=Armbian_${{ matrix.release }}_arm64_server_$(date +"%Y.%m")" >> ${GITHUB_ENV}
           echo "status=success" >> ${GITHUB_OUTPUT}
 
       - name: Rebuild Armbian [ ${{ matrix.release }} ]
@@ -491,6 +487,7 @@ jobs:
           kernel_repo: ${{ inputs.kernel_repo }}
           kernel_usage: ${{ inputs.kernel_usage }}
           armbian_fstype: ${{ inputs.armbian_fstype }}
+          armbian_size: ${{ inputs.armbian_size }}
           builder_name: ${{ inputs.builder_name }}
 
       - name: Upload Armbian images to Release
