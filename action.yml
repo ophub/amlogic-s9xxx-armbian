@@ -37,7 +37,7 @@ inputs:
     required: false
     default: "ext4"
   armbian_size:
-    description: "Set armbian rootfs size(Unit: MiB)."
+    description: "Set boot/rootfs size(MiB)."
     required: false
     default: ""
   armbian_files:

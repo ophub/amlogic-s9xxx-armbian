@@ -332,7 +332,7 @@ on:
           - ext4
           - btrfs
       armbian_size:
-        description: "Set the image partition size."
+        description: "Set boot/rootfs size(MiB)."
         required: false
         default: "512/3000"
         type: string
