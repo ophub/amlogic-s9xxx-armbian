@@ -497,6 +497,8 @@ copy_bootfs() {
         echo -e "${INFO} Update the [ uEnv.txt ] file."
         BOOT_CONF="uEnv.conf"
         sed -i "s|root=.*console=ttyAML0|root=${uenv_mount_string} console=ttyAML0|g" ${uenv_conf_file}
+        # Some boards (e.g. X98mini) only have [ console=tty0 ]
+        sed -i "/console=ttyAML0/!s|root=.*console=tty0|root=${uenv_mount_string} console=tty0|g" ${uenv_conf_file}
         sed -i "s|meson.*.dtb|${FDTFILE}|g" ${uenv_conf_file}
     }
 
@@ -506,6 +508,8 @@ copy_bootfs() {
         echo -e "${INFO} Update the [ extlinux.conf ] file."
         BOOT_CONF="extlinux.conf"
         sed -i "s|root=.*console=ttyAML0|root=${uenv_mount_string} console=ttyAML0|g" ${boot_extlinux_file}
+        # Some boards (e.g. X98mini) only have [ console=tty0 ]
+        sed -i "/console=ttyAML0/!s|root=.*console=tty0|root=${uenv_mount_string} console=tty0|g" ${boot_extlinux_file}
         sed -i "s|meson.*.dtb|${FDTFILE}|g" ${boot_extlinux_file}
     }
 
